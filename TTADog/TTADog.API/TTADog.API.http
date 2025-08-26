@@ -1,0 +1,6 @@
+@TTADog.API_HostAddress = http://localhost:5074
+
+GET {{TTADog.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
