@@ -20,7 +20,7 @@ builder.Services.AddCors(options =>
 });
 
 // Register the image generation service
-builder.Services.AddScoped<IImageGenerationService, PythonImageGenerationService>();
+builder.Services.AddScoped<IImageGenerationService, SimplifiedOnnxImageService>();
 
 // Add logging
 builder.Services.AddLogging();

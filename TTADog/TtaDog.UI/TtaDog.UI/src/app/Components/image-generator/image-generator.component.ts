@@ -11,7 +11,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 
-import { ImageGenerationService } from '../../services/image-generation.service';
+import { ImageGenerationService } from '../../Services/image-generation.service';
 import { ImageGenerationRequest, ImageGenerationResponse, ModelInfo } from '../../models/image-generation-request';
 
 @Component({
