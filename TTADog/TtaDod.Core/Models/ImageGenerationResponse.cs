@@ -2,18 +2,18 @@ namespace TtaDod.Core.Models
 {
     public class ImageGenerationResponse
     {
-        public bool Success { get; set; }
-        public string? ImageUrl { get; set; }
-        public string? ImageBase64 { get; set; }
-        public string? ErrorMessage { get; set; }
-        public string? Prompt { get; set; }
-        public int Width { get; set; }
-        public int Height { get; set; }
-        public int Steps { get; set; }
-        public float GuidanceScale { get; set; }
-        public int? Seed { get; set; }
-        public string? Style { get; set; }
-        public string? ModelName { get; set; }
-        public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
+        public bool success { get; set; }
+        public string? imageUrl { get; set; }
+        public string? imageBase64 { get; set; }
+        public string? errorMessage { get; set; }
+        public string? prompt { get; set; }
+        public int width { get; set; }
+        public int height { get; set; }
+        public int steps { get; set; }
+        public float guidanceScale { get; set; }
+        public int? seed { get; set; }
+        public string? style { get; set; }
+        public string? modelName { get; set; }
+        public string generatedAt { get; set; } = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
     }
 }

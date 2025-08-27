@@ -2,12 +2,12 @@ namespace TtaDod.Core.Models
 {
     public class ImageVariationResponse
     {
-        public bool Success { get; set; }
-        public List<string>? VariationImagesBase64 { get; set; }
-        public string? ErrorMessage { get; set; }
-        public int NumVariations { get; set; }
-        public float Strength { get; set; }
-        public string? ModelName { get; set; }
-        public DateTime GeneratedAt { get; set; } = DateTime.UtcNow;
+        public bool success { get; set; }
+        public List<string>? variationImagesBase64 { get; set; }
+        public string? errorMessage { get; set; }
+        public int numVariations { get; set; }
+        public float strength { get; set; }
+        public string? modelName { get; set; }
+        public string generatedAt { get; set; } = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
     }
 }

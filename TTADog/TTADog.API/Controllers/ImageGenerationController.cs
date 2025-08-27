@@ -31,7 +31,7 @@ namespace TTADog.API.Controllers
 
                 var response = await _imageGenerationService.GenerateImageAsync(request);
 
-                if (response.Success)
+                if (response.success)
                 {
                     return Ok(response);
                 }
@@ -45,8 +45,8 @@ namespace TTADog.API.Controllers
                 _logger.LogError(ex, "Error in GenerateImage endpoint");
                 return StatusCode(500, new ImageGenerationResponse
                 {
-                    Success = false,
-                    ErrorMessage = "Internal server error occurred while generating image"
+                    success = false,
+                    errorMessage = "Internal server error occurred while generating image"
                 });
             }
         }
@@ -65,7 +65,7 @@ namespace TTADog.API.Controllers
 
                 var response = await _imageGenerationService.GenerateImageVariationsAsync(request);
 
-                if (response.Success)
+                if (response.success)
                 {
                     return Ok(response);
                 }
@@ -79,8 +79,8 @@ namespace TTADog.API.Controllers
                 _logger.LogError(ex, "Error in GenerateVariations endpoint");
                 return StatusCode(500, new ImageVariationResponse
                 {
-                    Success = false,
-                    ErrorMessage = "Internal server error occurred while generating variations"
+                    success = false,
+                    errorMessage = "Internal server error occurred while generating variations"
                 });
             }
         }

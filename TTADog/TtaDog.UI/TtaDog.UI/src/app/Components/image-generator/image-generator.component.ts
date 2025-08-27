@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, NgZone, ApplicationRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -32,7 +32,8 @@ import { ImageGenerationRequest, ImageGenerationResponse, ModelInfo } from '../.
     MatChipsModule
   ],
   templateUrl: './image-generator.component.html',
-  styleUrls: ['./image-generator.component.scss']
+  styleUrls: ['./image-generator.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ImageGeneratorComponent implements OnInit {
   generationForm: FormGroup;
@@ -63,7 +64,10 @@ export class ImageGeneratorComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private imageService: ImageGenerationService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
+    private appRef: ApplicationRef
   ) {
     this.generationForm = this.fb.group({
       prompt: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(1000)]],
@@ -111,8 +115,11 @@ export class ImageGeneratorComponent implements OnInit {
 
   generateImage(): void {
     if (this.generationForm.valid && !this.isGenerating) {
-      this.isGenerating = true;
-      this.generatedImage = undefined;
+      this.ngZone.run(() => {
+        this.isGenerating = true;
+        this.generatedImage = undefined;
+        this.cdr.detectChanges();
+      });
 
       const request: ImageGenerationRequest = {
         ...this.generationForm.value,
@@ -121,13 +128,16 @@ export class ImageGeneratorComponent implements OnInit {
 
       this.imageService.generateImage(request).subscribe({
         next: (response: ImageGenerationResponse) => {
-          this.isGenerating = false;
-          if (response.success && response.imageBase64) {
-            this.generatedImage = `data:image/png;base64,${response.imageBase64}`;
-            this.showMessage('Image generated successfully!', 'success');
-          } else {
-            this.showMessage(response.errorMessage || 'Failed to generate image', 'error');
-          }
+          this.ngZone.run(() => {
+            this.isGenerating = false;
+            if (response.success && response.imageBase64) {
+              this.generatedImage = `data:image/png;base64,${response.imageBase64}`;
+              this.showMessage('Image generated successfully!', 'success');
+            } else {
+              this.showMessage(response.errorMessage || 'Failed to generate image', 'error');
+            }
+            this.cdr.detectChanges();
+          });
         },
         error: (error) => {
           this.isGenerating = false;

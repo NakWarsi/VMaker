@@ -73,18 +73,18 @@ namespace TtaDog.Service.Services
 
                                  return new ImageGenerationResponse
                  {
-                     Success = true,
-                     ImageBase64 = base64Image,
-                     ImageUrl = $"/generated-images/{fileName}",
-                     Prompt = request.Prompt,
-                     Width = request.Width,
-                     Height = request.Height,
-                     Steps = request.Steps,
-                     GuidanceScale = request.GuidanceScale,
-                     Seed = request.Seed,
-                     Style = request.Style,
-                     ModelName = request.ModelName,
-                     GeneratedAt = DateTime.UtcNow
+                     success = true,
+                     imageBase64 = base64Image,
+                     imageUrl = $"/generated-images/{fileName}",
+                     prompt = request.Prompt,
+                     width = request.Width,
+                     height = request.Height,
+                     steps = request.Steps,
+                     guidanceScale = request.GuidanceScale,
+                     seed = request.Seed,
+                     style = request.Style,
+                     modelName = request.ModelName,
+                     generatedAt = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
                  };
             }
             catch (Exception ex)
@@ -92,9 +92,9 @@ namespace TtaDog.Service.Services
                 _logger.LogError(ex, "Error generating image with ONNX");
                                  return new ImageGenerationResponse
                  {
-                     Success = false,
-                     ErrorMessage = $"Failed to generate image: {ex.Message}",
-                     GeneratedAt = DateTime.UtcNow
+                     success = false,
+                     errorMessage = $"Failed to generate image: {ex.Message}",
+                     generatedAt = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
                  };
             }
         }
@@ -233,20 +233,20 @@ namespace TtaDog.Service.Services
                         Style = "realistic"
                     };
                     
-                    var response = await GenerateImageAsync(variationRequest);
-                    if (response.Success && !string.IsNullOrEmpty(response.ImageBase64))
+                                         var response = await GenerateImageAsync(variationRequest);
+                     if (response.success && !string.IsNullOrEmpty(response.imageBase64))
                     {
-                        variations.Add(response.ImageBase64);
+                                                 variations.Add(response.imageBase64);
                     }
                 }
 
                                  return new ImageVariationResponse
                  {
-                     Success = variations.Count > 0,
-                     VariationImagesBase64 = variations,
-                     NumVariations = variations.Count,
-                     Strength = request.Strength,
-                     GeneratedAt = DateTime.UtcNow
+                     success = variations.Count > 0,
+                     variationImagesBase64 = variations,
+                     numVariations = variations.Count,
+                     strength = request.Strength,
+                     generatedAt = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
                  };
             }
             catch (Exception ex)
@@ -254,11 +254,11 @@ namespace TtaDog.Service.Services
                 _logger.LogError(ex, "Error generating image variations with ONNX");
                                  return new ImageVariationResponse
                  {
-                     Success = false,
-                     ErrorMessage = $"Failed to generate variations: {ex.Message}",
-                     NumVariations = 0,
-                     Strength = request.Strength,
-                     GeneratedAt = DateTime.UtcNow
+                     success = false,
+                     errorMessage = $"Failed to generate variations: {ex.Message}",
+                     numVariations = 0,
+                     strength = request.Strength,
+                     generatedAt = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
                  };
             }
         }
