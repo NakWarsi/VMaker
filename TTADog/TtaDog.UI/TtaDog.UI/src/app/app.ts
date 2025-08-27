@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ImageGeneratorComponent } from './components/image-generator/image-generator.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [ImageGeneratorComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

@@ -1,11 +1,29 @@
+using TtaDod.Core.Interfaces;
+using TtaDog.Service.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Add CORS for Angular frontend
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// Register the image generation service
+builder.Services.AddScoped<IImageGenerationService, PythonImageGenerationService>();
+
+// Add logging
+builder.Services.AddLogging();
 
 var app = builder.Build();
 
@@ -17,6 +35,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Use CORS
+app.UseCors("AllowAngular");
+
+// Serve static files for generated images
+app.UseStaticFiles();
 
 app.UseAuthorization();
 

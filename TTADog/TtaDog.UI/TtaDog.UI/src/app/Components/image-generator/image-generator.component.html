@@ -1,0 +1,195 @@
+<div class="image-generator-container">
+  <div class="header">
+    <h1>🎨 TextToImageDog</h1>
+    <p>AI-powered text-to-image generation using Stable Diffusion</p>
+  </div>
+
+  <div class="content">
+    <div class="form-section">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Generate Image</mat-card-title>
+          <mat-card-subtitle>Describe the image you want to create</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form [formGroup]="generationForm" (ngSubmit)="generateImage()">
+            <!-- Prompt Input -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Image Description</mat-label>
+              <textarea 
+                matInput 
+                formControlName="prompt" 
+                placeholder="A majestic lion in the African savanna at golden hour..."
+                rows="3"
+                maxlength="1000">
+              </textarea>
+              <mat-hint>{{ promptControl?.value?.length || 0 }}/1000 characters</mat-hint>
+              <mat-error *ngIf="promptControl?.hasError('required')">
+                Image description is required
+              </mat-error>
+              <mat-error *ngIf="promptControl?.hasError('minlength')">
+                Description must be at least 1 character
+              </mat-error>
+              <mat-error *ngIf="promptControl?.hasError('maxlength')">
+                Description cannot exceed 1000 characters
+              </mat-error>
+            </mat-form-field>
+
+            <!-- Model Selection -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>AI Model</mat-label>
+              <mat-select [(value)]="selectedModel" (selectionChange)="onModelChange($event.value)">
+                <mat-option *ngFor="let model of availableModels" [value]="model.name">
+                  {{ model.displayName }}
+                </mat-option>
+              </mat-select>
+              <mat-hint>Choose the AI model for image generation</mat-hint>
+            </mat-form-field>
+
+            <!-- Style Selection -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Art Style</mat-label>
+              <mat-select formControlName="style">
+                <mat-option *ngFor="let style of styles" [value]="style.value">
+                  {{ style.label }}
+                </mat-option>
+              </mat-select>
+              <mat-hint>Select the artistic style for your image</mat-hint>
+            </mat-form-field>
+
+            <!-- Image Dimensions -->
+            <div class="dimensions-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Width</mat-label>
+                <input matInput type="number" formControlName="width" min="256" max="1024" placeholder="512">
+                <mat-hint>256-1024 pixels</mat-hint>
+                <mat-error *ngIf="widthControl?.hasError('min') || widthControl?.hasError('max')">
+                  Width must be between 256 and 1024
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Height</mat-label>
+                <input matInput type="number" formControlName="height" min="256" max="1024" placeholder="512">
+                <mat-hint>256-1024 pixels</mat-hint>
+                <mat-error *ngIf="heightControl?.hasError('min') || heightControl?.hasError('max')">
+                  Height must be between 256 and 1024
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <!-- Generation Parameters -->
+            <div class="parameters-section">
+              <h3>Generation Parameters</h3>
+              
+                                           <div class="parameter-row">
+                <label for="steps-slider">Steps: {{ stepsControl.value }}</label>
+                <input 
+                  id="steps-slider"
+                  type="range" 
+                  [formControl]="stepsControl" 
+                  min="10" 
+                  max="100" 
+                  step="1"
+                  class="slider-input full-width"
+                  aria-label="Steps slider">
+                <span class="parameter-hint">More steps = higher quality but slower</span>
+              </div>
+
+              <div class="parameter-row">
+                <label for="guidance-slider">Guidance Scale: {{ guidanceScaleControl.value }}</label>
+                <input 
+                  id="guidance-slider"
+                  type="range" 
+                  [formControl]="guidanceScaleControl" 
+                  min="1" 
+                  max="20" 
+                  step="0.1"
+                  class="slider-input full-width"
+                  aria-label="Guidance scale slider">
+                <span class="parameter-hint">Controls adherence to prompt (7.5 recommended)</span>
+              </div>
+
+              <div class="parameter-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Seed (Optional)</mat-label>
+                  <input matInput type="number" formControlName="seed" placeholder="Leave empty for random">
+                  <mat-hint>Use for reproducible results</mat-hint>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Generate Button -->
+            <div class="button-row">
+              <button 
+                mat-raised-button 
+                color="primary" 
+                type="submit"
+                [disabled]="!generationForm.valid || isGenerating"
+                class="generate-button">
+                <mat-spinner *ngIf="isGenerating" diameter="20" class="spinner"></mat-spinner>
+                <span *ngIf="!isGenerating">Generate Image</span>
+                <span *ngIf="isGenerating">Generating...</span>
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Generated Image Section -->
+    <div class="image-section" *ngIf="generatedImage || isGenerating">
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>Generated Image</mat-card-title>
+          <mat-card-subtitle>Your AI-generated masterpiece</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <div class="image-container">
+            <mat-spinner *ngIf="isGenerating" diameter="60" class="center-spinner"></mat-spinner>
+            
+            <img 
+              *ngIf="generatedImage && !isGenerating" 
+              [src]="generatedImage" 
+              alt="Generated image"
+              class="generated-image">
+            
+            <div *ngIf="generatedImage && !isGenerating" class="image-actions">
+              <button 
+                mat-raised-button 
+                color="accent" 
+                (click)="downloadImage()"
+                class="download-button">
+                <mat-icon>download</mat-icon>
+                Download Image
+              </button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Quick Prompts -->
+  <div class="quick-prompts-section">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Quick Prompts</mat-card-title>
+        <mat-card-subtitle>Try these example prompts to get started</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="prompts-grid">
+          <mat-chip 
+            *ngFor="let prompt of quickPrompts" 
+            (click)="setPrompt(prompt)"
+            class="prompt-chip">
+            {{ prompt }}
+          </mat-chip>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

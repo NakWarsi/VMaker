@@ -24,11 +24,7 @@
             "styles": [
               "src/styles.css"
             ],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
-            "ssr": {
-              "entry": "src/server.ts"
-            }
+            "outputMode": "static"
           },
           "configurations": {
             "production": {
@@ -65,6 +61,47 @@
             }
           },
           "defaultConfiguration": "development"
+        },
+        "serve:ssr": {
+          "builder": "@angular/build:ssr-dev-server",
+          "configurations": {
+            "development": {
+              "buildTarget": "TtaDog.UI:build:development",
+              "serverTarget": "TtaDog.UI:server:development"
+            },
+            "production": {
+              "buildTarget": "TtaDog.UI:build:production",
+              "serverTarget": "TtaDog.UI:server:production"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "server": {
+          "builder": "@angular/build:application-server",
+          "options": {
+            "outputPath": "dist/TtaDog.UI/server",
+            "main": "src/main.server.ts",
+            "tsConfig": "tsconfig.server.json"
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
+              "sourceMap": false,
+              "optimization": true
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true,
+              "extractLicenses": false
+            }
+          },
+          "defaultConfiguration": "production"
         },
         "extract-i18n": {
           "builder": "@angular/build:extract-i18n"
